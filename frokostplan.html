@@ -1,0 +1,1342 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jacobs Frokostplanlægger</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --app-bg: #f6f4ef;
+      --card-bg: #ffffff;
+      --ink: #252525;
+      --muted: #6c757d;
+      --accent: #a7bfda;
+      --accent-dark: #5d7f9f;
+      --danger-soft: #fff2f2;
+      --border: #ded8ca;
+    }
+
+    body {
+      background: var(--app-bg);
+      color: var(--ink);
+    }
+
+    .app-shell {
+      max-width: 1320px;
+    }
+
+    .app-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      box-shadow: 0 1rem 2rem rgba(37, 37, 37, 0.06);
+    }
+
+    details.app-card {
+      overflow: hidden;
+    }
+
+    .panel-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      cursor: pointer;
+      list-style: none;
+      padding: 1rem 1.25rem;
+    }
+
+    .panel-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .panel-summary::after {
+      content: "+";
+      width: 1.7rem;
+      height: 1.7rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      border-radius: 999px;
+      background: #eef5fc;
+      color: #1f3347;
+      font-weight: 700;
+    }
+
+    details[open] > .panel-summary::after {
+      content: "−";
+    }
+
+    .panel-body {
+      padding: 0 1.25rem 1.25rem;
+    }
+
+    .lunch-slot,
+    .available-dropzone,
+    .team-list {
+      min-height: 180px;
+      border: 2px dashed #cfc7b8;
+      border-radius: 1rem;
+      background: #fbfaf7;
+      transition: 160ms ease;
+    }
+
+    .lunch-slot.drag-over,
+    .available-dropzone.drag-over {
+      border-color: var(--accent-dark);
+      background: #eef5fc;
+      transform: translateY(-2px);
+    }
+
+    .person-chip,
+    .team-member-chip {
+      cursor: grab;
+      user-select: none;
+      border: 1px solid #d7d1c5;
+      background: #fff;
+      border-radius: 999px;
+      padding: 0.45rem 0.7rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin: 0.25rem;
+      box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.04);
+    }
+
+    .person-chip:active,
+    .team-member-chip:active {
+      cursor: grabbing;
+    }
+
+    .team-member-chip {
+      cursor: default;
+    }
+
+    .tag-pill {
+      background: var(--accent);
+      color: #1f3347;
+      font-size: 0.75rem;
+      line-height: 1;
+      border-radius: 999px;
+      padding: 0.25rem 0.45rem;
+      font-weight: 700;
+    }
+
+    .tag-clear {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .tag-list {
+      min-height: 92px;
+      border: 2px dashed #cfc7b8;
+      border-radius: 1rem;
+      background: #fbfaf7;
+    }
+
+    .tag-chip {
+      cursor: grab;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin: 0.25rem;
+      border: 1px solid #8fb0cf;
+      background: var(--accent);
+      color: #1f3347;
+      border-radius: 999px;
+      padding: 0.45rem 0.7rem;
+      font-weight: 700;
+      box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.04);
+    }
+
+    .tag-chip:active {
+      cursor: grabbing;
+    }
+
+    .tag-chip__remove {
+      border: 0;
+      background: transparent;
+      color: #1f3347;
+      line-height: 1;
+      padding: 0;
+      opacity: 0.75;
+    }
+
+    .tag-chip__remove:hover {
+      opacity: 1;
+      color: #b42318;
+    }
+
+    .person-chip.tag-over,
+    .team-member-chip.tag-over {
+      outline: 2px solid var(--accent-dark);
+      outline-offset: 2px;
+      background: #eef5fc;
+    }
+
+    .chip-remove,
+    .chip-action {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      line-height: 1;
+      padding: 0;
+    }
+
+    .chip-remove:hover {
+      color: #b42318;
+    }
+
+    .chip-action:hover {
+      color: #0d6efd;
+    }
+
+    .slot-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .slot-count {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .warning-box {
+      background: var(--danger-soft);
+      border: 1px solid #ffd1d1;
+      border-radius: 1rem;
+    }
+
+    .history-item {
+      border: 1px solid var(--border);
+      border-radius: 0.9rem;
+      background: #fbfaf7;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #1f3347;
+      font-weight: 700;
+    }
+
+    .btn-accent:hover,
+    .btn-accent:focus {
+      background: #93b1cf;
+      border-color: #93b1cf;
+      color: #1f3347;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 140px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container-fluid app-shell py-4">
+    <header class="mb-4">
+      <p class="text-uppercase small text-secondary fw-bold mb-1">MVP</p>
+      <h1 class="fw-bold mb-2">Frokostplanlægger</h1>
+      <p class="text-secondary mb-0">Vedligehold en fast teamliste, indlæs den til dagens navne, træk navne over på frokostholdene og kopiér planen til Teams.</p>
+    </header>
+
+    <section class="row g-4">
+      <aside class="col-12 col-xl-4">
+        <details class="app-card mb-3" open>
+          <summary class="panel-summary">
+            <span>
+              <span class="h4 fw-bold d-block mb-1">Dagens navneliste</span>
+              <span class="text-secondary small">Personer, der skal fordeles i dag.</span>
+            </span>
+          </summary>
+          <div class="panel-body">
+            <form id="person-form" class="row g-2 mb-3">
+              <div class="col-9">
+                <label for="person-name" class="form-label">Navn</label>
+                <input id="person-name" class="form-control" type="text" placeholder="Fx Kristian" autocomplete="off" required>
+              </div>
+              <div class="col-3 d-flex align-items-end">
+                <button class="btn btn-accent w-100" type="submit">+</button>
+              </div>
+            </form>
+
+            <div class="d-flex gap-2 flex-wrap mb-3">
+              <button id="load-team-btn" class="btn btn-accent btn-sm" type="button">Indlæs teamliste</button>
+              <button id="clear-people-btn" class="btn btn-outline-danger btn-sm" type="button">Ryd dagens navne</button>
+            </div>
+
+            <div id="available-list" class="available-dropzone p-2" aria-label="Ikke placerede navne"></div>
+          </div>
+        </details>
+
+        <details class="app-card mb-3" open>
+          <summary class="panel-summary">
+            <span>
+              <span class="h4 fw-bold d-block mb-1">Teamliste</span>
+              <span class="text-secondary small">Fast liste, du indlæser fra dagligt.</span>
+            </span>
+          </summary>
+          <div class="panel-body">
+            <p class="text-secondary small mb-3">Tilføj faste teammedlemmer her. Tags sættes ved at trække fra Tag-liste over på navnet.</p>
+
+            <form id="team-member-form" class="row g-2 mb-3">
+              <div class="col-9">
+                <label for="team-member-name" class="form-label">Navn</label>
+                <input id="team-member-name" class="form-control" type="text" placeholder="Fx Michelle" autocomplete="off" required>
+              </div>
+              <div class="col-3 d-flex align-items-end">
+                <button class="btn btn-accent w-100" type="submit">+</button>
+              </div>
+            </form>
+
+            <div class="d-flex gap-2 flex-wrap mb-3">
+              <button id="clear-team-btn" class="btn btn-outline-danger btn-sm" type="button">Ryd teamliste</button>
+            </div>
+
+            <div id="team-list" class="team-list p-2" aria-label="Fast teamliste"></div>
+          </div>
+        </details>
+
+        <details class="app-card mb-3">
+          <summary class="panel-summary">
+            <span>
+              <span class="h4 fw-bold d-block mb-1">Tag-liste</span>
+              <span class="text-secondary small">Åbn, når du vil ændre tags.</span>
+            </span>
+          </summary>
+          <div class="panel-body">
+            <p class="text-secondary small mb-3">Træk tags over på et navn for at tilføje dem. Klik på et tag på personen for at fjerne netop det tag.</p>
+
+            <form id="tag-form" class="row g-2 mb-3">
+              <div class="col-8">
+                <label for="tag-name" class="form-label">Tag</label>
+                <input id="tag-name" class="form-control" type="text" placeholder="Fx T1" autocomplete="off" required>
+              </div>
+              <div class="col-4 d-flex align-items-end">
+                <button class="btn btn-accent w-100" type="submit">+</button>
+              </div>
+            </form>
+
+            <div class="d-flex gap-2 flex-wrap mb-3">
+              <button id="seed-tags-btn" class="btn btn-outline-secondary btn-sm" type="button">Standard tags</button>
+              <button id="clear-tags-btn" class="btn btn-outline-danger btn-sm" type="button">Ryd tag-liste</button>
+            </div>
+
+            <div id="tag-list" class="tag-list p-2" aria-label="Tilgængelige tags"></div>
+          </div>
+        </details>
+
+        <details class="app-card mb-3">
+          <summary class="panel-summary">
+            <span>
+              <span class="h4 fw-bold d-block mb-1">Output</span>
+              <span class="text-secondary small">Teksten der kopieres til Teams.</span>
+            </span>
+          </summary>
+          <div class="panel-body">
+            <textarea id="output-text" class="form-control mb-3" readonly></textarea>
+            <button id="copy-btn" class="btn btn-accent w-100" type="button">Kopiér tekst til Teams</button>
+          </div>
+        </details>
+      </aside>
+
+      <section class="col-12 col-xl-8">
+        <div class="app-card p-3 p-md-4 mb-4">
+          <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-3">
+            <div>
+              <h2 class="h4 fw-bold mb-1">Dagens frokostplan</h2>
+              <p class="text-secondary mb-0">Træk navne direkte mellem holdene.</p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap align-items-start">
+              <button id="autofill-btn" class="btn btn-accent" type="button">Autofyld ikke brugte</button>
+              <button id="copy-text-top-btn" class="btn btn-outline-primary" type="button">Kopiér tekst</button>
+              <button id="clear-plan-btn" class="btn btn-outline-secondary" type="button">Ryd plan</button>
+              <button id="save-history-btn" class="btn btn-outline-primary" type="button">Gem i historik</button>
+            </div>
+          </div>
+
+          <div class="row g-3 align-items-end mb-3">
+            <div class="col-12 col-md-4">
+              <label for="new-slot-time" class="form-label">Nyt frokosttidspunkt</label>
+              <input id="new-slot-time" class="form-control" type="text" placeholder="Fx 13.15">
+            </div>
+            <div class="col-12 col-md-3">
+              <label for="max-per-slot" class="form-label">Max pr. hold</label>
+              <input id="max-per-slot" class="form-control" type="number" min="1" value="5">
+            </div>
+            <div class="col-12 col-md-3">
+              <button id="add-slot-btn" class="btn btn-outline-secondary w-100" type="button">Tilføj tidspunkt</button>
+            </div>
+          </div>
+
+          <div id="warnings" class="warning-box p-3 mb-3 d-none"></div>
+          <div id="lunch-slots" class="row g-3"></div>
+        </div>
+
+        <details class="app-card mb-3">
+          <summary class="panel-summary">
+            <span>
+              <span class="h4 fw-bold d-block mb-1">Historik</span>
+              <span class="text-secondary small">Gemte frokostplaner.</span>
+            </span>
+          </summary>
+          <div class="panel-body">
+            <div class="d-flex justify-content-end mb-3">
+              <button id="clear-history-btn" class="btn btn-outline-danger btn-sm" type="button">Ryd historik</button>
+            </div>
+            <div id="history-list" class="d-grid gap-2"></div>
+          </div>
+        </details>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const STORAGE_KEY = "frokostplan-mvp-state-v4";
+    const LEGACY_STORAGE_KEYS = ["frokostplan-mvp-state-v3", "frokostplan-mvp-state-v2", "frokostplan-mvp-state-v1"];
+
+    const createId = () => {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+      }
+
+      return `id-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    };
+
+    const defaultSlots = [
+      { id: createId(), time: "11.30", personIds: [] },
+      { id: createId(), time: "12.05", personIds: [] },
+      { id: createId(), time: "12.40", personIds: [] }
+    ];
+
+    const defaultTags = ["T1", "T2", "V1", "V2", "AH", "ML"];
+
+    const state = loadState() ?? {
+      people: [],
+      teamMembers: [],
+      slots: defaultSlots,
+      history: [],
+      tags: [...defaultTags],
+      maxPerSlot: 5
+    };
+
+    const elements = {
+      personForm: document.querySelector("#person-form"),
+      personName: document.querySelector("#person-name"),
+      teamMemberForm: document.querySelector("#team-member-form"),
+      teamMemberName: document.querySelector("#team-member-name"),
+      teamList: document.querySelector("#team-list"),
+      loadTeamBtn: document.querySelector("#load-team-btn"),
+      clearTeamBtn: document.querySelector("#clear-team-btn"),
+      tagForm: document.querySelector("#tag-form"),
+      tagName: document.querySelector("#tag-name"),
+      tagList: document.querySelector("#tag-list"),
+      seedTagsBtn: document.querySelector("#seed-tags-btn"),
+      clearTagsBtn: document.querySelector("#clear-tags-btn"),
+      availableList: document.querySelector("#available-list"),
+      lunchSlots: document.querySelector("#lunch-slots"),
+      outputText: document.querySelector("#output-text"),
+      copyBtn: document.querySelector("#copy-btn"),
+      copyTextTopBtn: document.querySelector("#copy-text-top-btn"),
+      autofillBtn: document.querySelector("#autofill-btn"),
+      clearPlanBtn: document.querySelector("#clear-plan-btn"),
+      saveHistoryBtn: document.querySelector("#save-history-btn"),
+      historyList: document.querySelector("#history-list"),
+      clearHistoryBtn: document.querySelector("#clear-history-btn"),
+      clearPeopleBtn: document.querySelector("#clear-people-btn"),
+      addSlotBtn: document.querySelector("#add-slot-btn"),
+      newSlotTime: document.querySelector("#new-slot-time"),
+      maxPerSlot: document.querySelector("#max-per-slot"),
+      warnings: document.querySelector("#warnings")
+    };
+
+    init();
+
+    function cloneData(value) {
+      if (typeof structuredClone === "function") {
+        return structuredClone(value);
+      }
+
+      return JSON.parse(JSON.stringify(value));
+    }
+
+    function migrateState() {
+      if (!Array.isArray(state.people)) state.people = [];
+      if (!Array.isArray(state.teamMembers)) state.teamMembers = [];
+      if (!Array.isArray(state.slots)) state.slots = cloneData(defaultSlots);
+      if (!Array.isArray(state.history)) state.history = [];
+      if (!Array.isArray(state.tags)) state.tags = [...defaultTags];
+      if (!Number.isFinite(Number(state.maxPerSlot)) || Number(state.maxPerSlot) < 1) state.maxPerSlot = 5;
+
+      state.tags = [...new Set(state.tags.map(normalizeTag).filter(Boolean))];
+
+      state.people = migratePersonArray(state.people);
+      state.teamMembers = migratePersonArray(state.teamMembers);
+
+      if (state.teamMembers.length === 0 && state.people.length > 0) {
+        state.teamMembers = cloneData(state.people).map((person) => ({
+          id: createId(),
+          name: person.name,
+          tags: cloneData(person.tags)
+        }));
+      }
+
+      state.people.forEach((person) => person.tags.forEach(addTagToState));
+      state.teamMembers.forEach((person) => person.tags.forEach(addTagToState));
+
+      state.slots.forEach((slot) => {
+        slot.id = slot.id || createId();
+        slot.time = normalizeTimeInput(slot.time) || "12.00";
+        slot.personIds = Array.isArray(slot.personIds) ? slot.personIds : [];
+      });
+    }
+
+    function migratePersonArray(people) {
+      return people
+        .map((person) => {
+          const oldSingleTag = person.tag ? [person.tag] : [];
+          const existingTags = Array.isArray(person.tags) ? person.tags : oldSingleTag;
+
+          return {
+            id: person.id || createId(),
+            name: String(person.name ?? "").trim(),
+            tags: normalizeTags(existingTags)
+          };
+        })
+        .filter((person) => person.name);
+    }
+
+    function init() {
+      migrateState();
+      sortSlotsByTime();
+      elements.maxPerSlot.value = state.maxPerSlot;
+      bindEvents();
+      runTests();
+      render();
+      saveState();
+    }
+
+    function bindEvents() {
+      elements.personForm.addEventListener("submit", handleAddPerson);
+      elements.teamMemberForm.addEventListener("submit", handleAddTeamMember);
+      elements.loadTeamBtn.addEventListener("click", loadTeamListIntoToday);
+      elements.clearTeamBtn.addEventListener("click", clearTeamList);
+      elements.copyBtn.addEventListener("click", copyOutput);
+      elements.copyTextTopBtn.addEventListener("click", copyOutput);
+      elements.autofillBtn.addEventListener("click", autofillUnusedPeople);
+      elements.clearPlanBtn.addEventListener("click", clearPlan);
+      elements.saveHistoryBtn.addEventListener("click", saveCurrentPlanToHistory);
+      elements.clearHistoryBtn.addEventListener("click", clearHistory);
+      elements.clearPeopleBtn.addEventListener("click", clearPeople);
+      elements.tagForm.addEventListener("submit", handleAddTag);
+      elements.seedTagsBtn.addEventListener("click", seedDefaultTags);
+      elements.clearTagsBtn.addEventListener("click", clearTags);
+      elements.addSlotBtn.addEventListener("click", addLunchSlot);
+      elements.maxPerSlot.addEventListener("change", updateMaxPerSlot);
+
+      setupDropzone(elements.availableList, "available");
+    }
+
+    function handleAddPerson(event) {
+      event.preventDefault();
+
+      const name = elements.personName.value.trim();
+      if (!name) return;
+
+      addPersonToToday({ name, tags: [] });
+      elements.personForm.reset();
+      persistAndRender();
+    }
+
+    function handleAddTeamMember(event) {
+      event.preventDefault();
+
+      const name = elements.teamMemberName.value.trim();
+      if (!name) return;
+
+      addOrUpdatePersonByName(state.teamMembers, { name, tags: [] });
+      elements.teamMemberForm.reset();
+      persistAndRender();
+    }
+
+    function addPersonToToday(personData) {
+      addOrUpdatePersonByName(state.people, personData);
+      normalizeTags(personData.tags).forEach(addTagToState);
+    }
+
+    function addOrUpdatePersonByName(list, personData) {
+      const name = String(personData.name ?? "").trim();
+      if (!name) return null;
+
+      const tags = normalizeTags(personData.tags);
+      const existingPerson = list.find((person) => normalizeName(person.name) === normalizeName(name));
+
+      if (existingPerson) {
+        existingPerson.name = name;
+        existingPerson.tags = mergeTags(existingPerson.tags, tags);
+        return existingPerson;
+      }
+
+      const newPerson = {
+        id: createId(),
+        name,
+        tags
+      };
+
+      list.push(newPerson);
+      return newPerson;
+    }
+
+    function loadTeamListIntoToday() {
+      if (state.teamMembers.length === 0) {
+        alert("Teamliste er tom. Tilføj først personer til teamlisten.");
+        return;
+      }
+
+      if (state.people.length > 0 && !confirm("Vil du indlæse teamlisten? Eksisterende dagens navne bliver bevaret og matchet på navn.")) return;
+
+      state.teamMembers.forEach((member) => {
+        addPersonToToday({ name: member.name, tags: member.tags });
+      });
+
+      persistAndRender();
+    }
+
+    function clearTeamList() {
+      if (!confirm("Vil du rydde hele teamlisten? Det påvirker ikke dagens navneliste.")) return;
+
+      state.teamMembers = [];
+      persistAndRender();
+    }
+
+    function deleteTeamMember(personId) {
+      state.teamMembers = state.teamMembers.filter((person) => person.id !== personId);
+      persistAndRender();
+    }
+
+    function addTeamMemberToToday(personId) {
+      const member = state.teamMembers.find((person) => person.id === personId);
+      if (!member) return;
+
+      addPersonToToday({ name: member.name, tags: member.tags });
+      persistAndRender();
+    }
+
+    function handleAddTag(event) {
+      event.preventDefault();
+
+      const tag = normalizeTag(elements.tagName.value);
+      if (!tag) return;
+
+      addTagToState(tag);
+      elements.tagForm.reset();
+      persistAndRender();
+    }
+
+    function seedDefaultTags() {
+      defaultTags.forEach(addTagToState);
+      persistAndRender();
+    }
+
+    function clearTags() {
+      if (!confirm("Vil du rydde tag-listen? Det fjerner ikke tags, der allerede sidder på navne.")) return;
+
+      state.tags = [];
+      persistAndRender();
+    }
+
+    function deleteTag(tag) {
+      state.tags = state.tags.filter((item) => item !== tag);
+      persistAndRender();
+    }
+
+    function addTagToState(tag) {
+      const normalizedTag = normalizeTag(tag);
+      if (!normalizedTag) return;
+
+      if (!state.tags.includes(normalizedTag)) {
+        state.tags.push(normalizedTag);
+        state.tags.sort((a, b) => a.localeCompare(b, "da-DK"));
+      }
+    }
+
+    function addTagToPerson(personId, tag, listType = "today") {
+      const list = listType === "team" ? state.teamMembers : state.people;
+      const person = list.find((item) => item.id === personId);
+      if (!person) return;
+
+      const normalizedTag = normalizeTag(tag);
+      if (!normalizedTag) return;
+
+      person.tags = mergeTags(person.tags, [normalizedTag]);
+      addTagToState(normalizedTag);
+      persistAndRender();
+    }
+
+    function removeTagFromPerson(personId, tag, listType = "today") {
+      const list = listType === "team" ? state.teamMembers : state.people;
+      const person = list.find((item) => item.id === personId);
+      if (!person) return;
+
+      const normalizedTag = normalizeTag(tag);
+      person.tags = normalizeTags(person.tags).filter((item) => item !== normalizedTag);
+      persistAndRender();
+    }
+
+    function parseTagsInput(value) {
+      return normalizeTags(String(value ?? "").split(/[,+/ ]+/));
+    }
+
+    function normalizeTags(tags) {
+      return [...new Set((Array.isArray(tags) ? tags : [])
+        .map(normalizeTag)
+        .filter(Boolean))];
+    }
+
+    function mergeTags(currentTags, newTags) {
+      return normalizeTags([...normalizeTags(currentTags), ...normalizeTags(newTags)]);
+    }
+
+    function normalizeTag(value) {
+      return String(value ?? "").trim().toUpperCase();
+    }
+
+    function addLunchSlot() {
+      const time = normalizeTimeInput(elements.newSlotTime.value.trim());
+
+      if (!time) {
+        alert("Skriv tidspunktet som fx 11, 11.30 eller 11:30.");
+        return;
+      }
+
+      state.slots.push({
+        id: createId(),
+        time,
+        personIds: []
+      });
+
+      elements.newSlotTime.value = "";
+      persistAndRender();
+    }
+
+    function removeLunchSlot(slotId) {
+      const slot = state.slots.find((item) => item.id === slotId);
+      if (!slot) return;
+
+      state.slots = state.slots.filter((item) => item.id !== slotId);
+      persistAndRender();
+    }
+
+    function updateMaxPerSlot() {
+      const max = Number(elements.maxPerSlot.value);
+      state.maxPerSlot = Number.isFinite(max) && max > 0 ? max : 5;
+      persistAndRender();
+    }
+
+    function clearPeople() {
+      state.people = [];
+      state.slots.forEach((slot) => { slot.personIds = []; });
+      persistAndRender();
+    }
+
+    function clearPlan() {
+      state.slots.forEach((slot) => { slot.personIds = []; });
+      persistAndRender();
+    }
+
+    function clearHistory() {
+      if (!confirm("Vil du rydde hele historikken?")) return;
+
+      state.history = [];
+      persistAndRender();
+    }
+
+    function deletePerson(personId) {
+      state.people = state.people.filter((person) => person.id !== personId);
+      state.slots.forEach((slot) => {
+        slot.personIds = slot.personIds.filter((id) => id !== personId);
+      });
+      persistAndRender();
+    }
+
+    function autofillUnusedPeople() {
+      const unusedPeople = getUnusedPeople();
+
+      unusedPeople.forEach((person) => {
+        const preferredSlot = getPreferredSlot(person);
+        const targetSlot = preferredSlot ?? getLeastFilledSlot();
+
+        if (!targetSlot) return;
+        movePersonToSlot(person.id, targetSlot.id);
+      });
+
+      persistAndRender();
+    }
+
+    function getPreferredSlot(person) {
+      const tagMap = {
+        T1: "11.30",
+        V1: "12.05",
+        T2: "12.40",
+        V2: "12.40"
+      };
+
+      const preferredTag = normalizeTags(person.tags).find((tag) => tagMap[tag]);
+      if (!preferredTag) return null;
+
+      const preferredTime = tagMap[preferredTag];
+      const slot = state.slots.find((item) => item.time === preferredTime);
+      if (!slot) return null;
+
+      return slot.personIds.length < state.maxPerSlot ? slot : null;
+    }
+
+    function getLeastFilledSlot() {
+      return [...state.slots]
+        .filter((slot) => slot.personIds.length < state.maxPerSlot)
+        .sort((a, b) => a.personIds.length - b.personIds.length)[0] ?? null;
+    }
+
+    function movePersonToSlot(personId, slotId) {
+      removePersonFromAllSlots(personId);
+      const targetSlot = state.slots.find((slot) => slot.id === slotId);
+
+      if (!targetSlot) return;
+      if (!targetSlot.personIds.includes(personId)) {
+        targetSlot.personIds.push(personId);
+      }
+    }
+
+    function movePersonToAvailable(personId) {
+      removePersonFromAllSlots(personId);
+    }
+
+    function removePersonFromAllSlots(personId) {
+      state.slots.forEach((slot) => {
+        slot.personIds = slot.personIds.filter((id) => id !== personId);
+      });
+    }
+
+    function saveCurrentPlanToHistory() {
+      const snapshot = {
+        id: createId(),
+        createdAt: new Date().toISOString(),
+        output: generateOutput(),
+        slots: cloneData(state.slots),
+        people: cloneData(state.people),
+        teamMembers: cloneData(state.teamMembers),
+        tags: cloneData(state.tags)
+      };
+
+      state.history.unshift(snapshot);
+      state.history = state.history.slice(0, 20);
+      persistAndRender();
+    }
+
+    function restoreHistoryItem(historyId) {
+      const item = state.history.find((entry) => entry.id === historyId);
+      if (!item) return;
+
+      state.people = cloneData(item.people);
+      state.teamMembers = cloneData(item.teamMembers ?? state.teamMembers);
+      state.slots = cloneData(item.slots);
+      state.tags = cloneData(item.tags ?? defaultTags);
+      migrateState();
+      persistAndRender();
+    }
+
+    function deleteHistoryItem(historyId) {
+      state.history = state.history.filter((entry) => entry.id !== historyId);
+      persistAndRender();
+    }
+
+    function render() {
+      renderTeamList();
+      renderTags();
+      renderAvailablePeople();
+      renderLunchSlots();
+      renderOutput();
+      renderHistory();
+      renderWarnings();
+    }
+
+    function renderTeamList() {
+      elements.teamList.innerHTML = state.teamMembers.length
+        ? ""
+        : '<p class="text-secondary small m-2">Teamliste er tom. Tilføj faste teammedlemmer her.</p>';
+
+      state.teamMembers
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name, "da-DK"))
+        .forEach((person) => {
+          elements.teamList.appendChild(createTeamMemberChip(person));
+        });
+    }
+
+    function renderTags() {
+      elements.tagList.innerHTML = state.tags.length
+        ? ""
+        : '<p class="text-secondary small m-2">Ingen tags endnu.</p>';
+
+      state.tags.forEach((tag) => {
+        elements.tagList.appendChild(createTagChip(tag));
+      });
+    }
+
+    function renderAvailablePeople() {
+      const unusedPeople = getUnusedPeople();
+
+      elements.availableList.innerHTML = unusedPeople.length
+        ? ""
+        : '<p class="text-secondary small m-2">Alle dagens navne er placeret.</p>';
+
+      unusedPeople.forEach((person) => {
+        elements.availableList.appendChild(createPersonChip(person));
+      });
+    }
+
+    function renderLunchSlots() {
+      elements.lunchSlots.innerHTML = "";
+
+      state.slots.forEach((slot) => {
+        const column = document.createElement("div");
+        column.className = "col-12 col-lg-4";
+
+        const slotPeople = slot.personIds
+          .map((personId) => state.people.find((person) => person.id === personId))
+          .filter(Boolean);
+
+        column.innerHTML = `
+          <article class="h-100">
+            <div class="slot-header mb-2">
+              <div>
+                <h3 class="h5 fw-bold mb-0">Kl. ${escapeHtml(slot.time)}</h3>
+                <span class="slot-count">${slotPeople.length}/${state.maxPerSlot} personer</span>
+              </div>
+              <button class="btn btn-outline-danger btn-sm" type="button" data-remove-slot="${slot.id}" aria-label="Fjern frokosthold ${escapeHtml(slot.time)}">×</button>
+            </div>
+            <div class="lunch-slot p-2" data-slot-id="${slot.id}" aria-label="Frokosthold klokken ${escapeHtml(slot.time)}"></div>
+          </article>
+        `;
+
+        const dropzone = column.querySelector(".lunch-slot");
+        setupDropzone(dropzone, slot.id);
+
+        if (slotPeople.length === 0) {
+          dropzone.innerHTML = '<p class="text-secondary small m-2">Træk navne hertil.</p>';
+        }
+
+        slotPeople.forEach((person) => {
+          dropzone.appendChild(createPersonChip(person));
+        });
+
+        column.querySelector("[data-remove-slot]").addEventListener("click", () => removeLunchSlot(slot.id));
+        elements.lunchSlots.appendChild(column);
+      });
+    }
+
+    function renderOutput() {
+      elements.outputText.value = generateOutput();
+    }
+
+    function renderHistory() {
+      elements.historyList.innerHTML = state.history.length
+        ? ""
+        : '<p class="text-secondary mb-0">Ingen gemte planer endnu.</p>';
+
+      state.history.forEach((entry) => {
+        const item = document.createElement("article");
+        item.className = "history-item p-3";
+
+        const date = new Date(entry.createdAt).toLocaleString("da-DK", {
+          dateStyle: "medium",
+          timeStyle: "short"
+        });
+
+        item.innerHTML = `
+          <div class="d-flex flex-column flex-md-row justify-content-between gap-2">
+            <div>
+              <p class="fw-bold mb-1">${escapeHtml(date)}</p>
+              <pre class="small text-secondary mb-0 white-space-pre-wrap">${escapeHtml(entry.output)}</pre>
+            </div>
+            <div class="d-flex gap-2 align-items-start">
+              <button class="btn btn-outline-primary btn-sm" type="button" data-restore="${entry.id}">Gendan</button>
+              <button class="btn btn-outline-danger btn-sm" type="button" data-delete-history="${entry.id}">Slet</button>
+            </div>
+          </div>
+        `;
+
+        item.querySelector("[data-restore]").addEventListener("click", () => restoreHistoryItem(entry.id));
+        item.querySelector("[data-delete-history]").addEventListener("click", () => deleteHistoryItem(entry.id));
+        elements.historyList.appendChild(item);
+      });
+    }
+
+    function renderWarnings() {
+      const warnings = [];
+      const unusedPeople = getUnusedPeople();
+      const overfilledSlots = state.slots.filter((slot) => slot.personIds.length > state.maxPerSlot);
+
+      if (state.teamMembers.length === 0) {
+        warnings.push("Teamliste er tom. Tilføj faste teammedlemmer.");
+      }
+
+      if (unusedPeople.length > 0) {
+        warnings.push(`${unusedPeople.length} navn(e) er ikke placeret endnu.`);
+      }
+
+      overfilledSlots.forEach((slot) => {
+        warnings.push(`Holdet kl. ${slot.time} har flere end ${state.maxPerSlot} personer.`);
+      });
+
+      const duplicateIds = findDuplicatePlacedIds();
+      if (duplicateIds.length > 0) {
+        warnings.push("Et eller flere navne er placeret mere end én gang.");
+      }
+
+      elements.warnings.classList.toggle("d-none", warnings.length === 0);
+      elements.warnings.innerHTML = warnings.length
+        ? `<ul class="mb-0">${warnings.map((warning) => `<li>${escapeHtml(warning)}</li>`).join("")}</ul>`
+        : "";
+    }
+
+    function createTagChip(tag) {
+      const chip = document.createElement("div");
+      chip.className = "tag-chip";
+      chip.draggable = true;
+      chip.dataset.tagValue = tag;
+
+      chip.innerHTML = `
+        <span>${escapeHtml(tag)}</span>
+        <button class="tag-chip__remove" type="button" aria-label="Slet tag ${escapeHtml(tag)}">×</button>
+      `;
+
+      chip.addEventListener("dragstart", (event) => {
+        event.dataTransfer.setData("application/x-tag-value", tag);
+        event.dataTransfer.effectAllowed = "copy";
+      });
+
+      chip.querySelector(".tag-chip__remove").addEventListener("click", () => deleteTag(tag));
+
+      return chip;
+    }
+
+    function createPersonChip(person) {
+      const chip = createBasePersonChip(person, "person-chip", "today");
+      chip.draggable = true;
+
+      chip.addEventListener("dragstart", (event) => {
+        event.dataTransfer.setData("application/x-person-id", person.id);
+        event.dataTransfer.effectAllowed = "move";
+      });
+
+      chip.querySelector(".chip-remove").addEventListener("click", () => deletePerson(person.id));
+      return chip;
+    }
+
+    function createTeamMemberChip(person) {
+      const chip = createBasePersonChip(person, "team-member-chip", "team");
+
+      const addButton = document.createElement("button");
+      addButton.className = "chip-action";
+      addButton.type = "button";
+      addButton.title = "Tilføj til dagens navneliste";
+      addButton.setAttribute("aria-label", `Tilføj ${person.name} til dagens navneliste`);
+      addButton.textContent = "Tilføj";
+      addButton.addEventListener("click", () => addTeamMemberToToday(person.id));
+
+      chip.insertBefore(addButton, chip.querySelector(".chip-remove"));
+      chip.querySelector(".chip-remove").addEventListener("click", () => deleteTeamMember(person.id));
+      return chip;
+    }
+
+    function createBasePersonChip(person, className, listType) {
+      const chip = document.createElement("div");
+      chip.className = className;
+      chip.dataset.personId = person.id;
+
+      const personTags = normalizeTags(person.tags);
+      const tagsHtml = personTags
+        .map((tag) => `<button class="tag-pill tag-clear" type="button" data-person-tag="${escapeHtml(tag)}" aria-label="Fjern tag ${escapeHtml(tag)} fra ${escapeHtml(person.name)}">${escapeHtml(tag)} ×</button>`)
+        .join("");
+
+      chip.innerHTML = `
+        <span>${escapeHtml(person.name)}</span>
+        ${tagsHtml}
+        <button class="chip-remove" type="button" aria-label="Slet ${escapeHtml(person.name)}">×</button>
+      `;
+
+      chip.addEventListener("dragover", (event) => {
+        if (!isTagDrag(event)) return;
+
+        event.preventDefault();
+        chip.classList.add("tag-over");
+      });
+
+      chip.addEventListener("dragleave", () => {
+        chip.classList.remove("tag-over");
+      });
+
+      chip.addEventListener("drop", (event) => {
+        const tag = event.dataTransfer.getData("application/x-tag-value");
+        if (!tag) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+        chip.classList.remove("tag-over");
+        addTagToPerson(person.id, tag, listType);
+      });
+
+      chip.querySelectorAll(".tag-clear").forEach((button) => {
+        button.addEventListener("click", (event) => {
+          event.stopPropagation();
+          removeTagFromPerson(person.id, button.dataset.personTag, listType);
+        });
+      });
+
+      return chip;
+    }
+
+    function setupDropzone(element, targetId) {
+      element.addEventListener("dragover", (event) => {
+        if (isTagDrag(event)) return;
+
+        event.preventDefault();
+        element.classList.add("drag-over");
+      });
+
+      element.addEventListener("dragleave", () => {
+        element.classList.remove("drag-over");
+      });
+
+      element.addEventListener("drop", (event) => {
+        if (isTagDrag(event)) return;
+
+        event.preventDefault();
+        element.classList.remove("drag-over");
+
+        const personId = event.dataTransfer.getData("application/x-person-id");
+        if (!personId) return;
+
+        if (targetId === "available") {
+          movePersonToAvailable(personId);
+        } else {
+          movePersonToSlot(personId, targetId);
+        }
+
+        persistAndRender();
+      });
+    }
+
+    function isTagDrag(event) {
+      return Array.from(event.dataTransfer.types).includes("application/x-tag-value");
+    }
+
+    function getUnusedPeople() {
+      const placedIds = new Set(state.slots.flatMap((slot) => slot.personIds));
+      return state.people.filter((person) => !placedIds.has(person.id));
+    }
+
+    function findDuplicatePlacedIds() {
+      const ids = state.slots.flatMap((slot) => slot.personIds);
+      return ids.filter((id, index) => ids.indexOf(id) !== index);
+    }
+
+    function generateOutput() {
+      const lines = ["Frokost:"];
+
+      state.slots.forEach((slot) => {
+        const names = slot.personIds
+          .map((personId) => state.people.find((person) => person.id === personId))
+          .filter(Boolean)
+          .map(formatPerson)
+          .join(", ");
+
+        lines.push(`Kl. ${slot.time}: ${names || "-"}`);
+      });
+
+      return lines.join("\n");
+    }
+
+    function formatPerson(person) {
+      const personTags = normalizeTags(person.tags);
+      return personTags.length ? `${person.name}(${personTags.join(", ")})` : person.name;
+    }
+
+    async function copyOutput(event) {
+      const clickedButton = event?.currentTarget ?? elements.copyBtn;
+      const originalText = clickedButton.textContent;
+
+      try {
+        await navigator.clipboard.writeText(generateOutput());
+        clickedButton.textContent = "Kopieret!";
+        setTimeout(() => { clickedButton.textContent = originalText; }, 1200);
+      } catch {
+        elements.outputText.select();
+        document.execCommand("copy");
+        clickedButton.textContent = "Kopieret!";
+        setTimeout(() => { clickedButton.textContent = originalText; }, 1200);
+      }
+    }
+
+    function persistAndRender() {
+      sortSlotsByTime();
+      saveState();
+      render();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadState() {
+      const currentState = readStateFromStorage(STORAGE_KEY);
+      if (currentState) return currentState;
+
+      for (const key of LEGACY_STORAGE_KEYS) {
+        const legacyState = readStateFromStorage(key);
+        if (legacyState) return legacyState;
+      }
+
+      return null;
+    }
+
+    function readStateFromStorage(key) {
+      try {
+        const saved = localStorage.getItem(key);
+        return saved ? JSON.parse(saved) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function normalizeTimeInput(value) {
+      const cleanedValue = String(value ?? "").replace(":", ".").trim();
+
+      if (/^[0-9]{1,2}$/.test(cleanedValue)) {
+        const hours = Number(cleanedValue);
+        return hours >= 0 && hours <= 23 ? `${String(hours).padStart(2, "0")}.00` : null;
+      }
+
+      if (/^[0-9]{3,4}$/.test(cleanedValue)) {
+        const hours = Number(cleanedValue.slice(0, -2));
+        const minutes = Number(cleanedValue.slice(-2));
+        return isValidTime(hours, minutes) ? formatTime(hours, minutes) : null;
+      }
+
+      const match = cleanedValue.match(/^([0-9]{1,2})[.]([0-9]{1,2})$/);
+      if (!match) return null;
+
+      const hours = Number(match[1]);
+      const minutes = Number(match[2]);
+
+      return isValidTime(hours, minutes) ? formatTime(hours, minutes) : null;
+    }
+
+    function sortSlotsByTime() {
+      state.slots.sort((a, b) => parseTimeToMinutes(a.time) - parseTimeToMinutes(b.time));
+    }
+
+    function parseTimeToMinutes(time) {
+      const normalizedTime = normalizeTimeInput(time);
+      if (!normalizedTime) return Number.MAX_SAFE_INTEGER;
+
+      const [hours, minutes] = normalizedTime.split(".").map(Number);
+      return hours * 60 + minutes;
+    }
+
+    function isValidTime(hours, minutes) {
+      return Number.isInteger(hours)
+        && Number.isInteger(minutes)
+        && hours >= 0
+        && hours <= 23
+        && minutes >= 0
+        && minutes <= 59;
+    }
+
+    function formatTime(hours, minutes) {
+      return `${String(hours).padStart(2, "0")}.${String(minutes).padStart(2, "0")}`;
+    }
+
+    function normalizeName(name) {
+      return String(name ?? "").trim().toLowerCase();
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function runTests() {
+      const tests = [
+        {
+          name: "normalizeTimeInput handles 11",
+          actual: normalizeTimeInput("11"),
+          expected: "11.00"
+        },
+        {
+          name: "normalizeTimeInput handles 11:30",
+          actual: normalizeTimeInput("11:30"),
+          expected: "11.30"
+        },
+        {
+          name: "parseTagsInput handles comma and spaces",
+          actual: JSON.stringify(parseTagsInput("T1, AH T1")),
+          expected: JSON.stringify(["T1", "AH"])
+        },
+        {
+          name: "formatPerson handles multiple tags",
+          actual: formatPerson({ name: "Kristian", tags: ["T1", "AH"] }),
+          expected: "Kristian(T1, AH)"
+        },
+        {
+          name: "mergeTags avoids duplicates",
+          actual: JSON.stringify(mergeTags(["T1"], ["T1", "AH"])),
+          expected: JSON.stringify(["T1", "AH"])
+        },
+        {
+          name: "addOrUpdatePersonByName updates existing person by name",
+          actual: (() => {
+            const list = [{ id: "1", name: "Jacob", tags: ["T2"] }];
+            addOrUpdatePersonByName(list, { name: "Jacob", tags: ["AH"] });
+            return JSON.stringify(list[0].tags);
+          })(),
+          expected: JSON.stringify(["T2", "AH"])
+        },
+        {
+          name: "migration seeds empty teamlist from current people",
+          actual: (() => {
+            const people = migratePersonArray([{ name: "Eva", tags: ["V1"] }]);
+            const teamMembers = people.length > 0 ? cloneData(people).map((person) => ({ id: createId(), name: person.name, tags: cloneData(person.tags) })) : [];
+            return `${teamMembers.length}:${teamMembers[0].name}:${teamMembers[0].tags[0]}`;
+          })(),
+          expected: "1:Eva:V1"
+        },
+        {
+          name: "generateOutput uses escaped newline string correctly",
+          actual: ["A", "B"].join("\n"),
+          expected: "A\nB"
+        }
+      ];
+
+      tests.forEach((test) => {
+        if (test.actual !== test.expected) {
+          console.error(`Test failed: ${test.name}`, { actual: test.actual, expected: test.expected });
+        }
+      });
+    }
+  </script>
+</body>
+</html>

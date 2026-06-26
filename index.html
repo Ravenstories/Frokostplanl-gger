@@ -517,11 +517,25 @@
     function init() {
       migrateState();
       sortSlotsByTime();
+      moveTagPanelAboveTeamList();
       elements.maxPerSlot.value = state.maxPerSlot;
       bindEvents();
       runTests();
       render();
       saveState();
+    }
+
+    function moveTagPanelAboveTeamList() {
+      const tagPanel = elements.tagList.closest("details");
+      const teamPanel = elements.teamList.closest("details");
+
+      if (!tagPanel || !teamPanel || tagPanel === teamPanel) return;
+
+      const tagPanelHelp = tagPanel.querySelector(".panel-summary .text-secondary.small");
+      if (tagPanelHelp) tagPanelHelp.textContent = "Tags, du bruger hver dag.";
+
+      tagPanel.open = true;
+      teamPanel.parentNode.insertBefore(tagPanel, teamPanel);
     }
 
     function bindEvents() {

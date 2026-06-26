@@ -236,12 +236,355 @@
       resize: vertical;
       min-height: 140px;
     }
+
+    :root {
+      --app-bg: #f7f4ee;
+      --card-bg: #fffdfa;
+      --ink: #172033;
+      --muted: #667085;
+      --accent: #326fa8;
+      --accent-dark: #235d92;
+      --accent-soft: #dceaf7;
+      --green: #4f7f64;
+      --green-soft: #e1f0e7;
+      --warning: #9a6a22;
+      --warning-soft: #f3e5cb;
+      --danger-soft: #f8e1e6;
+      --border: #ded6c7;
+      --panel-shadow: 0 18px 40px rgba(43, 37, 24, 0.09);
+    }
+
+    body {
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0)),
+        var(--app-bg);
+      color: var(--ink);
+    }
+
+    .app-shell {
+      max-width: 1440px;
+      padding-inline: 2.5rem;
+    }
+
+    .app-shell > header {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        "version title actions"
+        ". intro actions";
+      align-items: end;
+      column-gap: 1rem;
+      row-gap: 0.35rem;
+    }
+
+    .app-shell > header h1 {
+      grid-area: title;
+      font-size: clamp(2.35rem, 4vw, 3.15rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .app-shell > header > .text-uppercase {
+      grid-area: version;
+      align-self: center;
+      white-space: nowrap;
+    }
+
+    .app-shell > header > p:not(.text-uppercase) {
+      grid-area: intro;
+      max-width: 760px;
+    }
+
+    .top-actions {
+      grid-area: actions;
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .app-shell > .row {
+      display: grid;
+      grid-template-columns: 344px minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+      margin: 0;
+    }
+
+    .app-shell > .row > aside,
+    .app-shell > .row > section {
+      width: auto;
+      max-width: none;
+      padding: 0;
+    }
+
+    .app-shell > .row > aside {
+      position: sticky;
+      top: 1.25rem;
+      display: grid;
+      gap: 0.9rem;
+      max-height: calc(100vh - 2.5rem);
+      overflow: auto;
+      padding-right: 0.15rem;
+    }
+
+    .app-card {
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      background: rgba(255, 253, 250, 0.96);
+      box-shadow: var(--panel-shadow);
+    }
+
+    details.app-card {
+      overflow: hidden;
+    }
+
+    .panel-summary {
+      padding: 1.05rem 1.1rem 0.35rem;
+    }
+
+    details:not([open]) > .panel-summary {
+      padding-bottom: 1.05rem;
+    }
+
+    .panel-summary::after {
+      width: 2rem;
+      height: 2rem;
+      border: 1px solid var(--border);
+      background: #fffdfa;
+      color: var(--ink);
+    }
+
+    details[open] > .panel-summary::after {
+      content: "-";
+    }
+
+    .panel-summary .h4 {
+      font-size: 1.35rem;
+      letter-spacing: 0;
+    }
+
+    .panel-body {
+      padding: 0 1.1rem 1.1rem;
+    }
+
+    .form-control {
+      border-color: #d4ccbe;
+      border-radius: 0.4rem;
+      color: var(--ink);
+    }
+
+    .form-label {
+      color: var(--ink);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .btn {
+      border-radius: 0.4rem;
+      font-weight: 700;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-accent:hover,
+    .btn-accent:focus {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+      color: #fff;
+    }
+
+    .btn-outline-primary {
+      border-color: #235d92;
+      color: #235d92;
+    }
+
+    .btn-outline-primary:hover,
+    .btn-outline-primary:focus {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-outline-danger {
+      border-color: #d98b99;
+      background: var(--danger-soft);
+      color: #ba3c51;
+    }
+
+    .available-dropzone,
+    .team-list,
+    .tag-list,
+    .lunch-slot {
+      border: 1px dashed #c8bda9;
+      border-radius: 0.5rem;
+      background: rgba(255, 253, 250, 0.88);
+    }
+
+    .available-dropzone {
+      min-height: 142px;
+    }
+
+    .team-list {
+      min-height: 150px;
+    }
+
+    .tag-list {
+      min-height: 72px;
+    }
+
+    .lunch-slot {
+      min-height: 180px;
+      padding: 0.8rem !important;
+    }
+
+    .lunch-slot.drag-over,
+    .available-dropzone.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-2px);
+    }
+
+    .person-chip,
+    .team-member-chip {
+      min-height: 2.25rem;
+      border-color: #d8d0c2;
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: 0 4px 10px rgba(32, 26, 17, 0.05);
+    }
+
+    .tag-chip {
+      min-width: 2.9rem;
+      min-height: 2.1rem;
+      justify-content: center;
+      border-color: #9ebfda;
+      background: var(--accent-soft);
+      color: #164165;
+      box-shadow: none;
+    }
+
+    .tag-pill {
+      background: var(--accent-soft);
+      color: #164165;
+    }
+
+    .app-shell > .row > section {
+      display: grid;
+      gap: 1.15rem;
+    }
+
+    .app-shell > .row > section > .app-card:first-child {
+      padding: 1.15rem !important;
+    }
+
+    #lunch-slots {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin: 0;
+    }
+
+    #lunch-slots > [class*="col-"] {
+      width: auto;
+      max-width: none;
+      padding: 0;
+    }
+
+    #lunch-slots article {
+      min-height: 282px;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      background: rgba(255, 253, 250, 0.96);
+    }
+
+    .slot-header {
+      align-items: flex-start;
+      margin-bottom: 0.85rem !important;
+    }
+
+    .slot-header h3 {
+      font-size: 1.7rem;
+      line-height: 1;
+    }
+
+    .slot-count {
+      display: inline-flex;
+      align-items: center;
+      height: 1.5rem;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+      padding: 0 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+
+    .warning-box {
+      border-color: #e4bf77;
+      border-radius: 0.5rem;
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    #output-text {
+      min-height: 5.75rem;
+      border: 0;
+      background: transparent;
+      color: #43516a;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      padding: 0;
+    }
+
+    .history-item {
+      border-radius: 0.5rem;
+    }
+
+    @media (max-width: 1199.98px) {
+      .app-shell {
+        padding-inline: 1rem;
+      }
+
+      .app-shell > header {
+        align-items: flex-start;
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-areas:
+          "version title"
+          ". intro"
+          "actions actions";
+      }
+
+      .top-actions {
+        justify-content: flex-start;
+      }
+
+      .app-shell > .row {
+        grid-template-columns: 1fr;
+      }
+
+      .app-shell > .row > aside {
+        position: static;
+        max-height: none;
+        overflow: visible;
+      }
+
+      #lunch-slots {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
   <main class="container-fluid app-shell py-4">
     <header class="mb-4">
-      <p class="text-uppercase small text-secondary fw-bold mb-1">V. 1.0</p>
+      <p class="text-uppercase small text-secondary fw-bold mb-1">V. 1.1</p>
       <h1 class="fw-bold mb-2">Frokostplanlægger</h1>
       <p class="text-secondary mb-0">Vedligehold en fast teamliste, indlæs den til dagens navne, træk navne over på frokostholdene og kopiér planen til Teams.</p>
     </header>
@@ -517,7 +860,7 @@
     function init() {
       migrateState();
       sortSlotsByTime();
-      moveTagPanelAboveTeamList();
+      arrangeRedesignShell();
       elements.maxPerSlot.value = state.maxPerSlot;
       bindEvents();
       runTests();
@@ -525,17 +868,48 @@
       saveState();
     }
 
-    function moveTagPanelAboveTeamList() {
+    function arrangeRedesignShell() {
+      const sidebar = elements.availableList.closest("aside");
+      const peoplePanel = elements.availableList.closest("details");
       const tagPanel = elements.tagList.closest("details");
       const teamPanel = elements.teamList.closest("details");
+      const outputPanel = elements.outputText.closest("details");
+      const boardPanel = elements.lunchSlots.closest(".app-card");
+      const mainColumn = elements.lunchSlots.closest("section");
+      const header = document.querySelector(".app-shell > header");
+      const primaryActions = elements.autofillBtn.closest(".d-flex");
 
-      if (!tagPanel || !teamPanel || tagPanel === teamPanel) return;
+      if (tagPanel) {
+        tagPanel.open = true;
+        const tagPanelHelp = tagPanel.querySelector(".panel-summary .text-secondary.small");
+        if (tagPanelHelp) tagPanelHelp.textContent = "Tags, du bruger hver dag.";
+      }
 
-      const tagPanelHelp = tagPanel.querySelector(".panel-summary .text-secondary.small");
-      if (tagPanelHelp) tagPanelHelp.textContent = "Tags, du bruger hver dag.";
+      if (peoplePanel) peoplePanel.open = true;
+      if (teamPanel) teamPanel.open = false;
 
-      tagPanel.open = true;
-      teamPanel.parentNode.insertBefore(tagPanel, teamPanel);
+      if (sidebar && tagPanel && peoplePanel && teamPanel) {
+        sidebar.append(tagPanel, peoplePanel, teamPanel);
+      }
+
+      if (header && primaryActions) {
+        elements.autofillBtn.textContent = "Autofyld";
+        elements.clearPlanBtn.textContent = "Ryd";
+        elements.saveHistoryBtn.textContent = "Gem";
+        primaryActions.classList.add("top-actions");
+        header.appendChild(primaryActions);
+      }
+
+      if (outputPanel && boardPanel && mainColumn) {
+        outputPanel.open = true;
+        const outputTitle = outputPanel.querySelector(".panel-summary .h4");
+        const outputHelp = outputPanel.querySelector(".panel-summary .text-secondary.small");
+
+        if (outputTitle) outputTitle.textContent = "Tekst til Teams";
+        if (outputHelp) outputHelp.textContent = "Teksten der kopieres.";
+
+        mainColumn.insertBefore(outputPanel, boardPanel.nextSibling);
+      }
     }
 
     function bindEvents() {

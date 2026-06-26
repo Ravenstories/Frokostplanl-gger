@@ -308,8 +308,8 @@
 
     .app-shell > .row {
       display: grid;
-      grid-template-columns: 326px minmax(0, 1fr);
-      gap: 1.5rem;
+      grid-template-columns: 370px minmax(0, 1fr);
+      gap: 1.35rem;
       align-items: start;
       margin: 0;
     }
@@ -325,7 +325,7 @@
       position: sticky;
       top: 1.25rem;
       display: grid;
-      gap: 0.9rem;
+      gap: 0.75rem;
       padding-right: 0.15rem;
     }
 
@@ -341,7 +341,7 @@
     }
 
     .panel-summary {
-      padding: 0.95rem 1rem 0.3rem;
+      padding: 0.85rem 1rem 0.25rem;
     }
 
     details:not([open]) > .panel-summary {
@@ -366,7 +366,7 @@
     }
 
     .panel-body {
-      padding: 0 1rem 1rem;
+      padding: 0 1rem 0.9rem;
     }
 
     .form-control {
@@ -384,6 +384,7 @@
     .btn {
       border-radius: 0.4rem;
       font-weight: 700;
+      white-space: nowrap;
     }
 
     .btn-accent {
@@ -427,7 +428,7 @@
     }
 
     .available-dropzone {
-      min-height: 142px;
+      min-height: 112px;
     }
 
     .team-list {
@@ -435,7 +436,16 @@
     }
 
     .tag-list {
-      min-height: 72px;
+      min-height: 64px;
+    }
+
+    .tag-panel .panel-summary .text-secondary,
+    .tag-panel .panel-body > p {
+      display: none;
+    }
+
+    .tag-panel .panel-summary {
+      padding-bottom: 0.6rem;
     }
 
     .lunch-slot {
@@ -906,6 +916,7 @@
 
       if (tagPanel) {
         tagPanel.open = true;
+        tagPanel.classList.add("tag-panel");
         const tagPanelHelp = tagPanel.querySelector(".panel-summary .text-secondary.small");
         if (tagPanelHelp) tagPanelHelp.textContent = "Tags, du bruger hver dag.";
       }

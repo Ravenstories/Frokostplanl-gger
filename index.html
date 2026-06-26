@@ -262,26 +262,30 @@
     }
 
     .app-shell {
-      max-width: 1440px;
-      padding-inline: 2.5rem;
+      max-width: 1680px;
+      padding-inline: 1.5rem;
+      padding-top: 1rem !important;
     }
 
     .app-shell > header {
       display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-columns: auto minmax(0, 1fr);
       grid-template-areas:
-        "version title actions"
-        ". intro actions";
+        "version title"
+        ". intro";
       align-items: end;
       column-gap: 1rem;
       row-gap: 0.35rem;
+      max-width: 980px;
+      margin-bottom: 1.6rem !important;
     }
 
     .app-shell > header h1 {
       grid-area: title;
-      font-size: clamp(2.35rem, 4vw, 3.15rem);
+      font-size: clamp(2.2rem, 3.3vw, 2.85rem);
       line-height: 1;
       letter-spacing: 0;
+      margin-bottom: 0.2rem !important;
     }
 
     .app-shell > header > .text-uppercase {
@@ -295,8 +299,7 @@
       max-width: 760px;
     }
 
-    .top-actions {
-      grid-area: actions;
+    .planning-actions {
       display: flex;
       justify-content: flex-end;
       gap: 0.65rem;
@@ -305,7 +308,7 @@
 
     .app-shell > .row {
       display: grid;
-      grid-template-columns: 344px minmax(0, 1fr);
+      grid-template-columns: 326px minmax(0, 1fr);
       gap: 1.5rem;
       align-items: start;
       margin: 0;
@@ -323,8 +326,6 @@
       top: 1.25rem;
       display: grid;
       gap: 0.9rem;
-      max-height: calc(100vh - 2.5rem);
-      overflow: auto;
       padding-right: 0.15rem;
     }
 
@@ -340,7 +341,7 @@
     }
 
     .panel-summary {
-      padding: 1.05rem 1.1rem 0.35rem;
+      padding: 0.95rem 1rem 0.3rem;
     }
 
     details:not([open]) > .panel-summary {
@@ -365,7 +366,7 @@
     }
 
     .panel-body {
-      padding: 0 1.1rem 1.1rem;
+      padding: 0 1rem 1rem;
     }
 
     .form-control {
@@ -438,7 +439,7 @@
     }
 
     .lunch-slot {
-      min-height: 180px;
+      min-height: 158px;
       padding: 0.8rem !important;
     }
 
@@ -482,6 +483,27 @@
       padding: 1.15rem !important;
     }
 
+    .app-shell > .row > section > .app-card:first-child > .d-flex:first-child {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+      margin-bottom: 1.1rem !important;
+    }
+
+    .app-shell > .row > section > .app-card:first-child > .row:not(#lunch-slots) {
+      display: grid;
+      grid-template-columns: minmax(190px, 1.2fr) minmax(130px, 0.7fr) minmax(180px, 0.85fr);
+      gap: 0.9rem;
+      max-width: 790px;
+      margin: 0 0 1rem;
+    }
+
+    .app-shell > .row > section > .app-card:first-child > .row:not(#lunch-slots) > [class*="col-"] {
+      width: auto;
+      max-width: none;
+      padding: 0;
+    }
+
     #lunch-slots {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -496,8 +518,8 @@
     }
 
     #lunch-slots article {
-      min-height: 282px;
-      padding: 1rem;
+      min-height: 246px;
+      padding: 0.95rem;
       border: 1px solid var(--border);
       border-radius: 0.5rem;
       background: rgba(255, 253, 250, 0.96);
@@ -557,11 +579,10 @@
         grid-template-columns: auto minmax(0, 1fr);
         grid-template-areas:
           "version title"
-          ". intro"
-          "actions actions";
+          ". intro";
       }
 
-      .top-actions {
+      .planning-actions {
         justify-content: flex-start;
       }
 
@@ -576,6 +597,11 @@
       }
 
       #lunch-slots {
+        grid-template-columns: 1fr;
+      }
+
+      .app-shell > .row > section > .app-card:first-child > .d-flex:first-child,
+      .app-shell > .row > section > .app-card:first-child > .row:not(#lunch-slots) {
         grid-template-columns: 1fr;
       }
     }
@@ -876,7 +902,6 @@
       const outputPanel = elements.outputText.closest("details");
       const boardPanel = elements.lunchSlots.closest(".app-card");
       const mainColumn = elements.lunchSlots.closest("section");
-      const header = document.querySelector(".app-shell > header");
       const primaryActions = elements.autofillBtn.closest(".d-flex");
 
       if (tagPanel) {
@@ -892,12 +917,11 @@
         sidebar.append(tagPanel, peoplePanel, teamPanel);
       }
 
-      if (header && primaryActions) {
+      if (primaryActions) {
         elements.autofillBtn.textContent = "Autofyld";
         elements.clearPlanBtn.textContent = "Ryd";
         elements.saveHistoryBtn.textContent = "Gem";
-        primaryActions.classList.add("top-actions");
-        header.appendChild(primaryActions);
+        primaryActions.classList.add("planning-actions");
       }
 
       if (outputPanel && boardPanel && mainColumn) {
